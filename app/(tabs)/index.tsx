@@ -1,68 +1,81 @@
-import React, { useState } from 'react'
-import { StyleSheet} from 'react-native'
+import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
-import * as ImagePicker from 'expo-image-picker';
-import { Button } from '@react-navigation/elements';
+import { UploadModal } from '@/components/UploadModal'
+import { Ionicons } from '@expo/vector-icons'
+import { useNavigation } from '@react-navigation/native'
+import React, { useLayoutEffect, useState } from 'react'
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native'
+
+const { width } = Dimensions.get('window')
+const imageSize = (width - 60) / 3 // 3 images per row with 20px padding and 10px gaps
 
 export default function Page() {
+  const [images, setImages] = useState<string[]>([])
+  const [uploadModalVisible, setUploadModalVisible] = useState(false)
+  const navigation = useNavigation()
 
-  const [image, setImage] = useState<string | null>(null);
+  // Add upload button to header
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity
+          style={styles.headerButton}
+          onPress={() => setUploadModalVisible(true)}
+        >
+          <Ionicons name="add" size={24} color="white" />
+        </TouchableOpacity>
+      ),
+    })
+  }, [navigation])
 
-  const pickImage = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const handleImageSelected = (uri: string) => {
+    setImages(prev => [uri, ...prev]) // Add new image at the beginning
+  }
 
-    if(!permissionResult.granted){
-      alert("Permission to access camera roll is required!");
-      return;
-    }
+  const renderEmptyState = () => (
+    <ThemedView style={styles.emptyContainer}>
+      <Ionicons name="images-outline" size={80} color="#ccc" />
+      <ThemedText style={styles.emptyTitle}>Your Gallery is Empty</ThemedText>
+      <ThemedText style={styles.emptySubtitle}>
+        Tap the + button above to add your first photo
+      </ThemedText>
+      <TouchableOpacity
+        style={styles.emptyButton}
+        onPress={() => setUploadModalVisible(true)}
+      >
+        <Ionicons name="add" size={20} color="white" />
+        <ThemedText style={styles.emptyButtonText}>Add Photo</ThemedText>
+      </TouchableOpacity>
+    </ThemedView>
+  )
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
-    });
-
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-    }
-  };
-
-  const takePhoto = async () => {
-    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-    
-    if(!permissionResult.granted){
-      alert("Permission to access camera is required!");
-      return;
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
-    });
-
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-    }
-  };
-
+  const renderImageGrid = () => (
+    <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ThemedView style={styles.gridContainer}>
+        {images.map((imageUri, index) => (
+          <TouchableOpacity key={index} style={styles.imageContainer}>
+            <Image source={{ uri: imageUri }} style={styles.image} />
+          </TouchableOpacity>
+        ))}
+      </ThemedView>
+    </ScrollView>
+  )
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedView style={styles.sectionOne}>
-        <Button style={styles.ButtonStyle} onPress={pickImage}>
-          Pick an image from camera roll
-        </Button>
-        <Button style={styles.ButtonStyle} onPress={takePhoto}>
-          Take a photo
-        </Button>
-      </ThemedView>
+      {images.length === 0 ? renderEmptyState() : renderImageGrid()}
 
-      <ThemedView style={styles.sectionTwo}>
-
-      </ThemedView>
+      <UploadModal
+        visible={uploadModalVisible}
+        onClose={() => setUploadModalVisible(false)}
+        onImageSelected={handleImageSelected}
+      />
     </ThemedView>
   )
 }
@@ -70,23 +83,65 @@ export default function Page() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  headerButton: {
+    borderRadius: 20,
+    width: 36,
+    height: 36,
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: 10,
+    borderWidth: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  gridContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     padding: 20,
+    gap: 10,
   },
-  sectionOne: {
+  imageContainer: {
+    width: imageSize,
+    height: imageSize,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  emptyContainer: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
   },
-  sectionTwo: {
-    flex: 1,
-    justifyContent: 'center',
+  emptyTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginTop: 20,
+    marginBottom: 10,
   },
-  ButtonStyle:{
-    marginVertical: 10,
-    borderRadius: 5,
-    padding: 10,
+  emptySubtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 30,
+  },
+  emptyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 25,
+    gap: 8,
+  },
+  emptyButtonText: {
     color: 'white',
-  }
-
+    fontSize: 16,
+    fontWeight: '600',
+  },
 })
