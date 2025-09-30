@@ -76,7 +76,7 @@ export default function Page() {
             <Image source={{ uri: item.uri }} style={styles.image} />
             {item.caption ? (
               <ThemedView style={styles.captionOverlay}>
-                <ThemedText style={styles.captionText} numberOfLines={2}>
+                <ThemedText style={styles.captionText}>
                   {item.caption}
                 </ThemedText>
               </ThemedView>
