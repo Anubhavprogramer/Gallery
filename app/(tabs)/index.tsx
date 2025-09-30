@@ -1,27 +1,69 @@
-import { SignedIn, SignedOut, useUser } from '@clerk/clerk-expo'
-import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { GoogleSignIn } from '../(auth)/GoogleSignIn'
-import { SignOutButton } from '../(auth)/SignOutButton'
+import React, { useState } from 'react'
+import { StyleSheet} from 'react-native'
+import { ThemedView } from '@/components/themed-view'
+import * as ImagePicker from 'expo-image-picker';
+import { Button } from '@react-navigation/elements';
 
 export default function Page() {
-  const { user } = useUser()
+
+  const [image, setImage] = useState<string | null>(null);
+
+  const pickImage = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if(!permissionResult.granted){
+      alert("Permission to access camera roll is required!");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
+  const takePhoto = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+    
+    if(!permissionResult.granted){
+      alert("Permission to access camera is required!");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
 
   return (
-    <View style={styles.container}>
-      <SignedIn>
-        <Text style={styles.welcomeText}>Welcome to Gallery!</Text>
-        <Text style={styles.userText}>Hello {user?.firstName || user?.emailAddresses[0].emailAddress}</Text>
-        <SignOutButton />
-      </SignedIn>
-      <SignedOut>
-        <View style={styles.authContainer}>
-          <Text style={styles.title}>Welcome to Gallery</Text>
-          <Text style={styles.subtitle}>Sign in to access your photos</Text>
-          <GoogleSignIn />
-        </View>
-      </SignedOut>
-    </View>
+    <ThemedView style={styles.container}>
+      <ThemedView style={styles.sectionOne}>
+        <Button style={styles.ButtonStyle} onPress={pickImage}>
+          Pick an image from camera roll
+        </Button>
+        <Button style={styles.ButtonStyle} onPress={takePhoto}>
+          Take a photo
+        </Button>
+      </ThemedView>
+
+      <ThemedView style={styles.sectionTwo}>
+
+      </ThemedView>
+    </ThemedView>
   )
 }
 
@@ -31,35 +73,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f8f9fa',
   },
-  welcomeText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#333',
+  sectionOne: {
+    flex: 1,
+    justifyContent: 'center',
   },
-  userText: {
-    fontSize: 16,
-    marginBottom: 20,
-    color: '#666',
+  sectionTwo: {
+    flex: 1,
+    justifyContent: 'center',
   },
-  authContainer: {
-    alignItems: 'center',
-    width: '100%',
-    maxWidth: 300,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#333',
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 30,
-    textAlign: 'center',
-  },
+  ButtonStyle:{
+    marginVertical: 10,
+    borderRadius: 5,
+    padding: 10,
+    color: 'white',
+  }
+
 })
