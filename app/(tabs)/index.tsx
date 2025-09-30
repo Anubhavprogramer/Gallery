@@ -15,8 +15,15 @@ import {
 const { width } = Dimensions.get('window')
 const imageSize = (width - 60) / 3 // 3 images per row with 20px padding and 10px gaps
 
+interface GalleryItem {
+  id: string
+  uri: string
+  caption: string
+  timestamp: number
+}
+
 export default function Page() {
-  const [images, setImages] = useState<string[]>([])
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([])
   const [uploadModalVisible, setUploadModalVisible] = useState(false)
   const navigation = useNavigation()
 
@@ -34,8 +41,14 @@ export default function Page() {
     })
   }, [navigation])
 
-  const handleImageSelected = (uri: string) => {
-    setImages(prev => [uri, ...prev]) // Add new image at the beginning
+  const handleImageUploaded = (uri: string, caption: string) => {
+    const newItem: GalleryItem = {
+      id: Date.now().toString(),
+      uri,
+      caption,
+      timestamp: Date.now(),
+    }
+    setGalleryItems(prev => [newItem, ...prev]) // Add new item at the beginning
   }
 
   const renderEmptyState = () => (
@@ -58,9 +71,16 @@ export default function Page() {
   const renderImageGrid = () => (
     <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
       <ThemedView style={styles.gridContainer}>
-        {images.map((imageUri, index) => (
-          <TouchableOpacity key={index} style={styles.imageContainer}>
-            <Image source={{ uri: imageUri }} style={styles.image} />
+        {galleryItems.map((item) => (
+          <TouchableOpacity key={item.id} style={styles.imageContainer}>
+            <Image source={{ uri: item.uri }} style={styles.image} />
+            {item.caption ? (
+              <ThemedView style={styles.captionOverlay}>
+                <ThemedText style={styles.captionText} numberOfLines={2}>
+                  {item.caption}
+                </ThemedText>
+              </ThemedView>
+            ) : null}
           </TouchableOpacity>
         ))}
       </ThemedView>
@@ -69,12 +89,12 @@ export default function Page() {
 
   return (
     <ThemedView style={styles.container}>
-      {images.length === 0 ? renderEmptyState() : renderImageGrid()}
+      {galleryItems.length === 0 ? renderEmptyState() : renderImageGrid()}
 
       <UploadModal
         visible={uploadModalVisible}
         onClose={() => setUploadModalVisible(false)}
-        onImageSelected={handleImageSelected}
+        onImageUploaded={handleImageUploaded}
       />
     </ThemedView>
   )
@@ -107,11 +127,25 @@ const styles = StyleSheet.create({
     height: imageSize,
     borderRadius: 8,
     overflow: 'hidden',
+    position: 'relative',
   },
   image: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
+  },
+  captionOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    padding: 8,
+  },
+  captionText: {
+    color: 'white',
+    fontSize: 12,
+    lineHeight: 14,
   },
   emptyContainer: {
     flex: 1,
