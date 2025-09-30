@@ -27,7 +27,7 @@ export const GoogleSignIn = () => {
 
   return (
     <TouchableOpacity style={styles.button} onPress={onPress}>
-      <Text style={styles.buttonText}>🌐 Continue with Google</Text>
+      <Text style={styles.buttonText}> Continue with Google</Text>
     </TouchableOpacity>
   )
 }
