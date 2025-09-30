@@ -2,17 +2,17 @@ import { Ionicons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
 import React, { useState } from 'react'
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native'
 // import { View } from './themed-view'
 // import { Text } from './themed-text'
@@ -184,20 +184,32 @@ export const UploadModal: React.FC<UploadModalProps> = ({
 
           {/* Caption Section */}
           <View style={styles.captionSection}>
-            <Text style={styles.sectionTitle}>Caption</Text>
+            <View style={styles.captionHeader}>
+              <Text style={styles.sectionTitle}>Caption</Text>
+              <View style={styles.voiceHint}>
+                <Ionicons name="mic-outline" size={16} color="#666" />
+                <Text style={styles.voiceHintText}>Use keyboard voice input</Text>
+              </View>
+            </View>
             <TextInput
               style={[
                 styles.captionInput,
                 !caption.trim() && selectedImage && styles.requiredInput
               ]}
-              placeholder="Write about your photo"
+              placeholder="Write about your photo or tap the microphone on your keyboard..."
               placeholderTextColor="#999"
               multiline
               numberOfLines={4}
               value={caption}
               onChangeText={setCaption}
               maxLength={500}
+              returnKeyType="done"
+              enablesReturnKeyAutomatically={true}
             />
+            <View style={styles.inputFooter}>
+              <Text style={styles.hintText}>💡 Tip: Use your keyboard&apos;s microphone button for voice input</Text>
+              <Text style={styles.characterCount}>{caption.length}/500</Text>
+            </View>
           </View>
         </ScrollView>
         <TouchableOpacity
@@ -309,6 +321,27 @@ const styles = StyleSheet.create({
   },
   captionSection: {
     marginBottom: 12,
+  },
+  captionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  voiceHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  voiceHintText: {
+    fontSize: 10,
+    color: '#666',
+    marginLeft: 4,
+    fontStyle: 'italic',
+  },
+  hintText: {
+    fontSize: 10,
+    color: '#007AFF',
+    flex: 1,
   },
   sectionTitle: {
     fontSize: 12,
