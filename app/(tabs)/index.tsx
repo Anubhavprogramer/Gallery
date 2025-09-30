@@ -1,8 +1,8 @@
 import { SignedIn, SignedOut, useUser } from '@clerk/clerk-expo'
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { SignOutButton } from '../(auth)/SignOutButton'
 import { GoogleSignIn } from '../(auth)/GoogleSignIn'
+import { SignOutButton } from '../(auth)/SignOutButton'
 
 export default function Page() {
   const { user } = useUser()

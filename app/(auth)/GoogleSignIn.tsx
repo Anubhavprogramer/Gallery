@@ -1,8 +1,8 @@
-import React from 'react'
-import { Text, TouchableOpacity, StyleSheet, Alert } from 'react-native'
 import { useOAuth } from '@clerk/clerk-expo'
 import { useRouter } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
+import React from 'react'
+import { Alert, StyleSheet, Text, TouchableOpacity } from 'react-native'
 
 // This is required for the OAuth flow to work properly
 WebBrowser.maybeCompleteAuthSession()
