@@ -1,13 +1,37 @@
 import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
+import { storageService } from '@/services/StorageService'
 import { useUser } from '@clerk/clerk-expo'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { Alert, Image, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { SignOutButton } from '../(auth)/SignOutButton'
 
 export default function Profile() {
   const { user } = useUser()
+
+  const handleClearData = () => {
+    Alert.alert(
+      'Clear All Data',
+      'This will delete all your photos and data. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await storageService.clearAllData()
+              Alert.alert('Success', 'All data has been cleared')
+            } catch (error) {
+              console.error('Error clearing data:', error)
+              Alert.alert('Error', 'Failed to clear data')
+            }
+          }
+        }
+      ]
+    )
+  }
 
   return (
     <ThemedView style={styles.container}>
@@ -34,6 +58,11 @@ export default function Profile() {
       </ThemedView>
 
       <ThemedView style={styles.actionsSection}>
+        <TouchableOpacity style={styles.clearDataButton} onPress={handleClearData}>
+          <Ionicons name="trash-outline" size={20} color="#ff4444" />
+          <ThemedText style={styles.clearDataText}>Clear All Data</ThemedText>
+        </TouchableOpacity>
+        
         <SignOutButton />
       </ThemedView>
     </ThemedView>
@@ -82,6 +111,23 @@ const styles = StyleSheet.create({
   actionsSection: {
     flex: 1,
     justifyContent: 'flex-end',
+    gap: 16,
     // paddingBottom: 40,
+  },
+  clearDataButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ff4444',
+    backgroundColor: 'transparent',
+  },
+  clearDataText: {
+    color: '#ff4444',
+    fontSize: 16,
+    fontWeight: '500',
+    marginLeft: 8,
   },
 })

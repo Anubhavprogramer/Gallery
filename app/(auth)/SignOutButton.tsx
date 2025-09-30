@@ -25,6 +25,9 @@ export const SignOutButton = () => {
   )
 }
 
+// Add default export
+export default SignOutButton
+
 const styles = StyleSheet.create({
   button: {
     backgroundColor: '#FF3B30',

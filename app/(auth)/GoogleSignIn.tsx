@@ -32,6 +32,9 @@ export const GoogleSignIn = () => {
   )
 }
 
+// Add default export
+export default GoogleSignIn
+
 const styles = StyleSheet.create({
   button: {
     backgroundColor: '#4285F4',

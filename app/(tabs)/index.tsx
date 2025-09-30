@@ -1,10 +1,12 @@
 import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
 import { UploadModal } from '@/components/UploadModal'
+import { GalleryItem, storageService } from '@/services/StorageService'
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useState } from 'react'
 import {
+  Alert,
   Dimensions,
   Image,
   ScrollView,
@@ -15,17 +17,28 @@ import {
 const { width } = Dimensions.get('window')
 const imageSize = (width - 60) / 3 // 3 images per row with 20px padding and 10px gaps
 
-interface GalleryItem {
-  id: string
-  uri: string
-  caption: string
-  timestamp: number
-}
-
 export default function Page() {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([])
   const [uploadModalVisible, setUploadModalVisible] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const navigation = useNavigation()
+
+  // Load gallery items from storage on component mount
+  useEffect(() => {
+    loadGalleryItems()
+  }, [])
+
+  const loadGalleryItems = async () => {
+    try {
+      const items = await storageService.loadGalleryItems()
+      setGalleryItems(items)
+    } catch (error) {
+      console.error('Error loading gallery items:', error)
+      Alert.alert('Error', 'Failed to load gallery items')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   // Add upload button to header
   useLayoutEffect(() => {
@@ -41,14 +54,50 @@ export default function Page() {
     })
   }, [navigation])
 
-  const handleImageUploaded = (uri: string, caption: string) => {
-    const newItem: GalleryItem = {
-      id: Date.now().toString(),
-      uri,
-      caption,
-      timestamp: Date.now(),
+  const handleImageUploaded = async (uri: string, caption: string) => {
+    try {
+      const newItem: GalleryItem = {
+        id: Date.now().toString(),
+        uri,
+        caption,
+        timestamp: Date.now(),
+      }
+      
+      // Copy image to permanent storage
+      const localPath = await storageService.copyImageToPermanentStorage(uri, newItem.id)
+      newItem.localPath = localPath
+      newItem.uri = localPath
+      
+      const updatedItems = [newItem, ...galleryItems]
+      setGalleryItems(updatedItems)
+      await storageService.saveGalleryItems(updatedItems)
+    } catch (error) {
+      console.error('Error saving image:', error)
+      Alert.alert('Error', 'Failed to save image')
     }
-    setGalleryItems(prev => [newItem, ...prev]) // Add new item at the beginning
+  }
+
+  const deleteGalleryItem = async (itemId: string) => {
+    Alert.alert(
+      'Delete Photo',
+      'Are you sure you want to delete this photo?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const updatedItems = await storageService.deleteGalleryItem(itemId, galleryItems)
+              setGalleryItems(updatedItems)
+            } catch (error) {
+              console.error('Error deleting item:', error)
+              Alert.alert('Error', 'Failed to delete photo')
+            }
+          }
+        }
+      ]
+    )
   }
 
   const renderEmptyState = () => (
@@ -72,7 +121,11 @@ export default function Page() {
     <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
       <ThemedView style={styles.gridContainer}>
         {galleryItems.map((item) => (
-          <TouchableOpacity key={item.id} style={styles.imageContainer}>
+          <TouchableOpacity 
+            key={item.id} 
+            style={styles.imageContainer}
+            onLongPress={() => deleteGalleryItem(item.id)}
+          >
             <Image source={{ uri: item.uri }} style={styles.image} />
             {item.caption ? (
               <ThemedView style={styles.captionOverlay}>
@@ -81,6 +134,12 @@ export default function Page() {
                 </ThemedText>
               </ThemedView>
             ) : null}
+            <TouchableOpacity 
+              style={styles.deleteButton}
+              onPress={() => deleteGalleryItem(item.id)}
+            >
+              <Ionicons name="trash-outline" size={16} color="white" />
+            </TouchableOpacity>
           </TouchableOpacity>
         ))}
       </ThemedView>
@@ -89,7 +148,16 @@ export default function Page() {
 
   return (
     <ThemedView style={styles.container}>
-      {galleryItems.length === 0 ? renderEmptyState() : renderImageGrid()}
+      {isLoading ? (
+        <ThemedView style={styles.loadingContainer}>
+          <Ionicons name="refresh" size={40} color="#007AFF" />
+          <ThemedText style={styles.loadingText}>Loading your gallery...</ThemedText>
+        </ThemedView>
+      ) : galleryItems.length === 0 ? (
+        renderEmptyState()
+      ) : (
+        renderImageGrid()
+      )}
 
       <UploadModal
         visible={uploadModalVisible}
@@ -146,6 +214,28 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 12,
     lineHeight: 14,
+  },
+  deleteButton: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    backgroundColor: 'rgba(255, 0, 0, 0.8)',
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  loadingText: {
+    fontSize: 16,
+    marginTop: 16,
+    textAlign: 'center',
   },
   emptyContainer: {
     flex: 1,
