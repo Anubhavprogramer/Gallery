@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Gallery",
-    "slug": "Gallery",
+    "name": "Stash",
+    "slug": "stash",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "gallery",
+    "scheme": "stash",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -25,9 +25,11 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "RECORD_AUDIO",
-        "RECORD_AUDIO"
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
       ],
-      "package": "com.anubhav_x_10_tion.Gallery"
+      "package": "com.anubhav_x_10_tion.stash"
     },
     "web": {
       "output": "static",
