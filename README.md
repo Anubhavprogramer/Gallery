@@ -1,50 +1,168 @@
-# Welcome to your Expo app 👋
+# 📱 Stash - Photo Gallery App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A modern React Native photo gallery app built with Expo, featuring cloud sync, authentication, and voice captions.
 
-## Get started
+![Stash Logo](./assets/images/icon.png)
 
-1. Install dependencies
+## ✨ Features
 
+- 🔐 **Google Authentication** - Secure login with Clerk
+- 📸 **Photo Management** - Upload photos from camera or gallery
+- 🎤 **Voice Captions** - Add captions using voice input
+- ☁️ **Cloud Sync** - Firebase integration for cross-device sync
+- 💾 **Local Storage** - AsyncStorage for offline functionality
+- 🎨 **Modern UI** - Clean, intuitive interface with tab navigation
+- 📱 **Cross Platform** - Works on Android and iOS
+
+## 🛠️ Tech Stack
+
+- **React Native** with Expo
+- **Clerk** for authentication
+- **Firebase** (Firestore + Storage) for cloud data
+- **AsyncStorage** for local persistence
+- **Expo Router** for navigation
+- **Expo Image Picker** for photo selection
+- **TypeScript** for type safety
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- Expo CLI
+- Android Studio (for Android builds)
+- Xcode (for iOS builds)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Anubhavprogramer/Gallery.git
+   cd Gallery
+   ```
+
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the app
+3. **Set up environment variables**
+   Create a `.env` file in the root directory:
+   ```env
+   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key_here
+   ```
 
+4. **Configure Firebase**
+   Update `config/firebase.ts` with your Firebase project credentials
+
+5. **Start the development server**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+## 📱 Building the App
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### Development Build
 ```bash
-npm run reset-project
+npx expo run:android
+npx expo run:ios
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Production APK
+```bash
+eas build --platform android --profile preview
+```
 
-## Learn more
+### Production Build
+```bash
+eas build --platform all --profile production
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## 🔧 Configuration
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Firebase Setup
+1. Create a Firebase project
+2. Enable Firestore and Storage
+3. Add your config to `config/firebase.ts`
 
-## Join the community
+### Clerk Setup
+1. Create a Clerk project
+2. Enable Google OAuth
+3. Add your publishable key to `.env`
 
-Join our community of developers creating universal apps.
+## 📁 Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+stash/
+├── app/                    # Main app screens
+│   ├── (auth)/            # Authentication screens
+│   └── (tabs)/            # Tab navigation screens
+├── components/            # Reusable components
+├── services/             # API and storage services
+├── config/               # Configuration files
+├── assets/               # Images and static assets
+└── constants/            # App constants
+```
+
+## 🎯 Key Components
+
+- **StorageService** - Manages local and cloud storage
+- **FirebaseService** - Handles Firebase operations
+- **UploadModal** - Photo upload with caption input
+- **ClerkProvider** - Authentication wrapper
+
+## 🔑 Environment Variables
+
+```env
+EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+```
+
+## 📸 Screenshots
+
+*Upload your app screenshots here*
+
+## 🚧 Development
+
+### Running in Development
+```bash
+npx expo start --clear    # Clear cache
+npx expo start --tunnel   # Use tunnel for external access
+```
+
+### Testing
+```bash
+npm test                  # Run tests
+npx expo doctor          # Check for issues
+```
+
+## 🔐 Permissions
+
+The app requires the following permissions:
+- **Camera** - Take photos
+- **Storage** - Access photo gallery
+- **Microphone** - Voice input for captions
+- **Internet** - Cloud sync
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👨‍💻 Developer
+
+**Anubhav** - [@Anubhavprogramer](https://github.com/Anubhavprogramer)
+
+## 🙏 Acknowledgments
+
+- [Expo](https://expo.dev) - Development platform
+- [Clerk](https://clerk.com) - Authentication service
+- [Firebase](https://firebase.google.com) - Backend services
+- React Native community for amazing libraries
+
+
